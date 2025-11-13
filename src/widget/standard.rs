@@ -523,6 +523,41 @@ impl<'b> Widget for TuiLoggerWidget<'b> {
             None
         };
 
+        // Calculate single-line scroll pointers
+        if let Some(center) = state.opt_line_pointer_center {
+            // Find the center line in rev_lines
+            let center_idx = rev_lines.iter().position(|(lp, _)| {
+                lp.event_index == center.event_index && lp.subline == center.subline
+            });
+
+            if let Some(idx) = center_idx {
+                // Line above center (toward top, which is later in rev_lines)
+                state.opt_line_pointer_up = if idx + 1 < rev_lines.len() {
+                    Some(rev_lines[idx + 1].0)
+                } else {
+                    None
+                };
+                // Line below center (toward bottom, which is earlier in rev_lines)
+                state.opt_line_pointer_down = if idx > 0 {
+                    Some(rev_lines[idx - 1].0)
+                } else {
+                    None
+                };
+            } else {
+                // Center line not found in current view (shouldn't happen normally)
+                state.opt_line_pointer_up = None;
+                state.opt_line_pointer_down = None;
+            }
+        } else {
+            // Not in scroll mode, following bottom
+            state.opt_line_pointer_up = if can_scroll_up {
+                rev_lines.last().map(|l| l.0)
+            } else {
+                None
+            };
+            state.opt_line_pointer_down = None;
+        }
+
         if render_debug {
             println!("Line pointers in buffer:");
             for l in rev_lines.iter().rev() {

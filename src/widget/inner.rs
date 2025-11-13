@@ -56,6 +56,8 @@ pub enum TuiWidgetEvent {
     PrevPageKey,
     NextPageKey,
     EscapeKey,
+    ScrollUpKey,
+    ScrollDownKey,
 }
 
 #[derive(Default)]
@@ -66,6 +68,8 @@ pub struct TuiWidgetInnerState {
     pub(crate) opt_line_pointer_center: Option<LinePointer>,
     pub(crate) opt_line_pointer_next_page: Option<LinePointer>,
     pub(crate) opt_line_pointer_prev_page: Option<LinePointer>,
+    pub(crate) opt_line_pointer_up: Option<LinePointer>,
+    pub(crate) opt_line_pointer_down: Option<LinePointer>,
     pub(crate) opt_selected_target: Option<String>,
     pub(crate) opt_selected_visibility_more: Option<LevelFilter>,
     pub(crate) opt_selected_visibility_less: Option<LevelFilter>,
@@ -135,6 +139,26 @@ impl TuiWidgetInnerState {
             PrevPageKey => self.opt_line_pointer_center = self.opt_line_pointer_prev_page,
             NextPageKey => self.opt_line_pointer_center = self.opt_line_pointer_next_page,
             EscapeKey => self.opt_line_pointer_center = None,
+            ScrollUpKey => {
+                // Scroll up by one line
+                if self.opt_line_pointer_center.is_some() {
+                    // Already in scroll mode, move to previous line
+                    self.opt_line_pointer_center = self.opt_line_pointer_up;
+                } else {
+                    // Not in scroll mode, enter scroll mode at previous page
+                    self.opt_line_pointer_center = self.opt_line_pointer_prev_page;
+                }
+            }
+            ScrollDownKey => {
+                // Scroll down by one line
+                if self.opt_line_pointer_center.is_some() {
+                    // Already in scroll mode, move to next line
+                    self.opt_line_pointer_center = self.opt_line_pointer_down;
+                } else {
+                    // Not in scroll mode, enter scroll mode at previous page
+                    self.opt_line_pointer_center = self.opt_line_pointer_prev_page;
+                }
+            }
         }
     }
 }

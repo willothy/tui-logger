@@ -193,6 +193,8 @@ impl App {
                 Key::Char('-') => state.transition(TuiWidgetEvent::MinusKey),
                 Key::Char('h') => state.transition(TuiWidgetEvent::HideKey),
                 Key::Char('f') => state.transition(TuiWidgetEvent::FocusKey),
+                Key::Char('k') => state.transition(TuiWidgetEvent::ScrollUpKey),
+                Key::Char('j') => state.transition(TuiWidgetEvent::ScrollDownKey),
                 _ => (),
             }
         }
